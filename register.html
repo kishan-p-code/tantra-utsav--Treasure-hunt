@@ -1564,26 +1564,11 @@
                     </div>
                 </div>
 
-                <!-- Card 1: Team & Team Lead Details -->
+                <!-- Card 1: Team Lead Contact Details -->
                 <div class="card">
-                    <div class="chrono-step">Step 1 // Team &amp; Lead</div>
-                    <h2 class="section-heading">Team &amp; Team Lead Details</h2>
-                    <p class="section-sub">Enter your team identity and the team lead's primary contact details.</p>
-
-                    <div class="field-group" data-field="teamName">
-                        <label class="field-label" for="teamName">Team name <span class="req">*</span></label>
-                        <input type="text" id="teamName" name="teamName" placeholder="e.g., Treasure Trackers"
-                            autocomplete="organization" required>
-                        <div class="field-error-msg" id="teamNameError"></div>
-                    </div>
-
-                    <div class="field-group" data-field="teamLeaderName">
-                        <label class="field-label" for="teamLeaderName">Team lead name <span
-                                class="req">*</span></label>
-                        <input type="text" id="teamLeaderName" name="teamLeaderName"
-                            placeholder="Enter team lead's full name" autocomplete="name" required>
-                        <div class="field-error-msg" id="teamLeaderNameError"></div>
-                    </div>
+                    <div class="chrono-step">Step 1 // Contact Details</div>
+                    <h2 class="section-heading">Contact Details</h2>
+                    <p class="section-sub">Enter the team lead's contact and college details.</p>
 
                     <div class="field-group" data-field="email">
                         <label class="field-label" for="email">Team lead email address <span
@@ -1594,12 +1579,21 @@
                     </div>
 
                     <div class="field-group" data-field="mobileNumber">
-                        <label class="field-label" for="mobileNumber">Team lead mobile number <span
+                        <label class="field-label" for="mobileNumber">Mobile number <span
                                 class="req">*</span></label>
                         <div class="field-hint">Enter a 10-digit WhatsApp / active mobile number.</div>
                         <input type="tel" id="mobileNumber" name="mobileNumber" placeholder="9876543210"
                             inputmode="numeric" maxlength="15" autocomplete="tel" required>
                         <div class="field-error-msg" id="mobileNumberError"></div>
+                    </div>
+
+                    <div class="field-group" data-field="alternateMobileNumber">
+                        <label class="field-label" for="alternateMobileNumber">Alternate mobile number<span
+                                class="req">*</span></label>
+                        <div class="field-hint">Backup 10-digit mobile number .</div>
+                        <input type="tel" id="alternateMobileNumber" name="alternateMobileNumber"
+                            placeholder="9876543210" inputmode="numeric" maxlength="15" autocomplete="tel">
+                        <div class="field-error-msg" id="alternateMobileNumberError"></div>
                     </div>
 
                     <div class="field-group" data-field="collegeName">
@@ -1630,15 +1624,14 @@
 
                     <div class="field-group" id="membersFieldGroup">
                         <label class="field-label">Member names <span class="req">*</span></label>
-                        <div class="field-hint" id="memberNamesHint">Member 1 auto-fills from Team Lead Name (you can
-                            edit it if needed).</div>
+                        <div class="field-hint" id="memberNamesHint">Enter full names for all 4 team members below
+                            (Member 1 is the Team Lead).</div>
 
 
                         <div class="members-stack">
                             <div class="member-row" id="member1Row">
                                 <div class="member-row-header">
                                     <span class="member-badge">Member 1 (Team Lead)</span>
-                                    <span class="member-auto-tag" id="member1SyncBadge">Synced with Lead</span>
                                 </div>
                                 <input type="text" id="member1Name" name="member1Name"
                                     placeholder="Enter Member 1 full name" required>
@@ -1805,10 +1798,9 @@
 
             // Form elements
             const form = document.getElementById("registrationForm");
-            const teamNameInput = document.getElementById("teamName");
-            const teamLeaderInput = document.getElementById("teamLeaderName");
             const emailInput = document.getElementById("email");
             const mobileInput = document.getElementById("mobileNumber");
+            const alternateMobileInput = document.getElementById("alternateMobileNumber");
             const collegeInput = document.getElementById("collegeName");
             const member1Input = document.getElementById("member1Name");
             const member2Input = document.getElementById("member2Name");
@@ -1818,7 +1810,6 @@
             const member2Row = document.getElementById("member2Row");
             const member3Row = document.getElementById("member3Row");
             const member4Row = document.getElementById("member4Row");
-            const member1SyncBadge = document.getElementById("member1SyncBadge");
             const memberNamesHint = document.getElementById("memberNamesHint");
             const radioOptions = document.querySelectorAll("#memberCountGroup .radio-option");
             const progressText = document.getElementById("progressText");
@@ -1881,8 +1872,8 @@
             }
 
             function buildUpiPayload(amount) {
-                const team = teamNameInput.value.trim();
-                const note = team ? `Seek the Spoils 2026 - ${team.slice(0, 24)}` : "Seek the Spoils 2026";
+                const lead = member1Input.value.trim();
+                const note = lead ? `Seek the Spoils 2026 - ${lead.slice(0, 24)}` : "Seek the Spoils 2026";
                 return `upi://pay?pa=${encodeURIComponent(upiId)}&pn=${encodeURIComponent(payeeName)}&am=${amount}&cu=INR&tn=${encodeURIComponent(note)}`;
             }
 
@@ -1935,30 +1926,6 @@
                 }
             });
 
-            // Sync Member 1 with Team Lead Name unless user manually diverges
-            let member1ManuallyEdited = false;
-
-            function syncMember1FromLead() {
-                if (!member1ManuallyEdited) {
-                    member1Input.value = teamLeaderInput.value;
-                    member1SyncBadge.style.display = "inline-block";
-                }
-            }
-
-            teamLeaderInput.addEventListener("input", () => {
-                syncMember1FromLead();
-                if (member1Row.classList.contains("has-error")) {
-                    validateMemberField(member1Input, member1Row, "member1NameError", "Please enter Member 1's full name.");
-                }
-            });
-
-            member1Input.addEventListener("input", () => {
-                const leadVal = teamLeaderInput.value.trim();
-                const m1Val = member1Input.value.trim();
-                member1ManuallyEdited = m1Val !== "" && m1Val !== leadVal;
-                member1SyncBadge.style.display = member1ManuallyEdited ? "none" : "inline-block";
-            });
-
             // Radio card styling + dynamic member fields
             function updateMemberSelection() {
                 const selectedCount = getSelectedMemberCount();
@@ -1981,8 +1948,8 @@
                 });
 
                 memberNamesHint.textContent = selectedCount === 1
-                    ? "Member 1 auto-fills from your full name above."
-                    : `Enter full names for all ${selectedCount} team members below (Member 1 auto-fills from Team Lead Name).`;
+                    ? "Enter the team lead's full name below."
+                    : `Enter full names for all ${selectedCount} team members below (Member 1 is the Team Lead).`;
 
                 renderPaymentInfo();
                 updateProgress();
@@ -2000,18 +1967,6 @@
             const touchedFields = new Set();
 
             const fieldValidators = {
-                teamName: () => {
-                    const v = teamNameInput.value.trim();
-                    if (!v) return "Please enter your team name.";
-                    if (v.length < 2) return "Team name must be at least 2 characters.";
-                    return "";
-                },
-                teamLeaderName: () => {
-                    const v = teamLeaderInput.value.trim();
-                    if (!v) return "Please enter the team lead's full name.";
-                    if (v.length < 2) return "Please enter a valid full name.";
-                    return "";
-                },
                 email: () => {
                     const v = emailInput.value.trim();
                     if (!v) return "Please enter the team lead's email address.";
@@ -2023,6 +1978,13 @@
                     const digits = v.replace(/\D/g, "");
                     if (!v) return "Please enter the team lead's mobile number.";
                     if (digits.length < 10 || digits.length > 13) return "Enter a valid 10-digit mobile number.";
+                    return "";
+                },
+                alternateMobileNumber: () => {
+                    const v = alternateMobileInput ? alternateMobileInput.value.trim() : "";
+                    if (!v) return "";
+                    const digits = v.replace(/\D/g, "");
+                    if (digits.length < 10 || digits.length > 13) return "Enter a valid 10-digit alternate mobile number.";
                     return "";
                 },
                 collegeName: () => {
@@ -2092,19 +2054,18 @@
             }
 
             [
-                ["teamName", teamNameInput],
-                ["teamLeaderName", teamLeaderInput],
                 ["email", emailInput],
                 ["mobileNumber", mobileInput],
+                ["alternateMobileNumber", alternateMobileInput],
                 ["collegeName", collegeInput]
             ].forEach(([key, input]) => {
+                if (!input) return;
                 input.addEventListener("blur", () => {
                     touchedFields.add(key);
                     validateField(key, true);
                 });
                 input.addEventListener("input", () => {
                     if (touchedFields.has(key)) validateField(key, true);
-                    if (key === "teamName") renderPaymentInfo();
                     updateProgress();
                     saveDraft();
                 });
@@ -2118,6 +2079,7 @@
                 if (touchedFields.has("member1Name")) {
                     validateMemberField(member1Input, member1Row, "member1NameError", "Please enter Member 1's full name.", true);
                 }
+                renderPaymentInfo();
                 updateProgress();
                 saveDraft();
             });
@@ -2260,8 +2222,6 @@
             function updateProgress() {
                 const count = getSelectedMemberCount();
                 const checks = [
-                    !fieldValidators.teamName(),
-                    !fieldValidators.teamLeaderName(),
                     !fieldValidators.email(),
                     !fieldValidators.mobileNumber(),
                     !fieldValidators.collegeName(),
@@ -2293,17 +2253,15 @@
             function saveDraft() {
                 try {
                     const draft = {
-                        teamName: teamNameInput.value,
-                        teamLeaderName: teamLeaderInput.value,
                         email: emailInput.value,
                         mobileNumber: mobileInput.value,
+                        alternateMobileNumber: alternateMobileInput ? alternateMobileInput.value : "",
                         collegeName: collegeInput.value,
                         numberOfMembers: String(getSelectedMemberCount()),
                         member1Name: member1Input.value,
                         member2Name: member2Input.value,
                         member3Name: member3Input.value,
-                        member4Name: member4Input ? member4Input.value : "",
-                        member1ManuallyEdited
+                        member4Name: member4Input ? member4Input.value : ""
                     };
                     localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(draft));
                     showDraftPill("Draft saved");
@@ -2328,20 +2286,14 @@
                     const draft = JSON.parse(raw);
                     if (!draft || typeof draft !== "object") return;
 
-                    if (draft.teamName) teamNameInput.value = draft.teamName;
-                    if (draft.teamLeaderName) teamLeaderInput.value = draft.teamLeaderName;
                     if (draft.email) emailInput.value = draft.email;
                     if (draft.mobileNumber) mobileInput.value = draft.mobileNumber;
+                    if (draft.alternateMobileNumber && alternateMobileInput) {
+                        alternateMobileInput.value = draft.alternateMobileNumber;
+                    }
                     if (draft.collegeName) collegeInput.value = draft.collegeName;
 
-                    member1ManuallyEdited = Boolean(draft.member1ManuallyEdited);
-                    if (draft.member1Name) {
-                        member1Input.value = draft.member1Name;
-                    } else {
-                        syncMember1FromLead();
-                    }
-                    member1SyncBadge.style.display = member1ManuallyEdited ? "none" : "inline-block";
-
+                    if (draft.member1Name) member1Input.value = draft.member1Name;
                     if (draft.member2Name) member2Input.value = draft.member2Name;
                     if (draft.member3Name) member3Input.value = draft.member3Name;
                     if (draft.member4Name && member4Input) member4Input.value = draft.member4Name;
@@ -2351,11 +2303,11 @@
                     if (targetRadio) targetRadio.checked = true;
 
                     const hasAnyText = [
-                        draft.teamName,
-                        draft.teamLeaderName,
                         draft.email,
                         draft.mobileNumber,
-                        draft.collegeName
+                        draft.alternateMobileNumber,
+                        draft.collegeName,
+                        draft.member1Name
                     ].some((v) => v && v.trim() !== "");
                     if (hasAnyText) {
                         showDraftPill("Draft restored");
@@ -2382,8 +2334,6 @@
             function resetFormState() {
                 form.reset();
                 touchedFields.clear();
-                member1ManuallyEdited = false;
-                member1SyncBadge.style.display = "inline-block";
                 document.querySelectorAll(".field-group").forEach((g) => {
                     g.classList.remove("has-error", "is-valid");
                 });
@@ -2474,10 +2424,9 @@
                 e.preventDefault();
                 hideError();
 
-                const teamName = teamNameInput.value.trim();
-                const teamLeaderName = teamLeaderInput.value.trim();
                 const email = emailInput.value.trim();
                 const mobileNumber = mobileInput.value.trim();
+                const alternateMobileNumber = alternateMobileInput ? alternateMobileInput.value.trim() : "";
                 const collegeName = collegeInput.value.trim();
                 const numberOfMembers = getSelectedMemberCount();
                 const feeAmount = getFeeAmount(numberOfMembers);
@@ -2485,16 +2434,20 @@
                 const m2 = member2Input.value.trim();
                 const m3 = member3Input.value.trim();
                 const m4 = member4Input ? member4Input.value.trim() : "";
+                const teamLeaderName = m1;
+                const teamName = m1 ? `${m1}'s Team` : "Seek the Spoils Team";
+                const combinedMobile = alternateMobileNumber
+                    ? `${mobileNumber} / ${alternateMobileNumber}`
+                    : mobileNumber;
 
-                ["teamName", "teamLeaderName", "email", "mobileNumber", "collegeName", "member1Name", "paymentScreenshot"].forEach((k) => touchedFields.add(k));
+                ["email", "mobileNumber", "alternateMobileNumber", "collegeName", "member1Name", "paymentScreenshot"].forEach((k) => touchedFields.add(k));
                 if (numberOfMembers >= 2) touchedFields.add("member2Name");
                 if (numberOfMembers >= 3) touchedFields.add("member3Name");
                 if (numberOfMembers >= 4) touchedFields.add("member4Name");
 
-                const okTeam = validateField("teamName", true);
-                const okLead = validateField("teamLeaderName", true);
                 const okEmail = validateField("email", true);
                 const okMobile = validateField("mobileNumber", true);
+                const okAltMobile = validateField("alternateMobileNumber", true);
                 const okCollege = validateField("collegeName", true);
                 const okM1 = validateMemberField(member1Input, member1Row, "member1NameError", "Please enter Member 1's full name.", true);
                 const okM2 = numberOfMembers >= 2
@@ -2517,7 +2470,7 @@
                     window.chloeCtrl.showError(!email ? "Oops! Email, please!" : "Oops! Valid email, please!");
                 }
 
-                if (!okTeam || !okLead || !okEmail || !okMobile || !okCollege || !okM1 || !okM2 || !okM3 || !okM4 || !okShot || !okAgree) {
+                if (!okEmail || !okMobile || !okAltMobile || !okCollege || !okM1 || !okM2 || !okM3 || !okM4 || !okShot || !okAgree) {
                     const firstInvalid = form.querySelector(".has-error input, .has-error");
                     if (firstInvalid) {
                         firstInvalid.scrollIntoView({ behavior: "smooth", block: "center" });
@@ -2542,10 +2495,10 @@
                         ? selectedFile.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "")
                         : "";
                     const ext = ["png", "jpg", "jpeg", "webp"].includes(rawNameExt) ? rawNameExt : mimeExt;
-                    const safeTeam = teamName.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24) || "team";
+                    const safeLead = teamLeaderName.toLowerCase().replace(/[^a-z0-9]+/g, "-").slice(0, 24) || "team";
                     const uniqueId = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2, 10));
                     const slugPrefix = cfg.EVENT_SLUG || "event";
-                    const filePath = `${slugPrefix}/${Date.now()}-${safeTeam}-${uniqueId}.${ext}`;
+                    const filePath = `${slugPrefix}/${Date.now()}-${safeLead}-${uniqueId}.${ext}`;
                     const bucket = cfg.STORAGE_BUCKET || "payment-screenshots";
 
                     const { error: uploadError } = await supabaseClient
@@ -2566,7 +2519,7 @@
                     const payload = {
                         full_name: teamLeaderName,
                         email: email,
-                        mobile_number: mobileNumber,
+                        mobile_number: combinedMobile,
                         college_name: collegeName,
                         team_name: teamName,
                         team_leader_name: teamLeaderName,
@@ -2593,7 +2546,7 @@
                         teamName,
                         teamLeaderName,
                         email,
-                        mobileNumber,
+                        mobileNumber: combinedMobile,
                         collegeName,
                         numberOfMembers,
                         memberNames,
@@ -2605,12 +2558,11 @@
                     summaryEl.innerHTML = "";
                     const items = [
                         ["Registration ID", shortRegId],
-                        ["Team Name", `${teamName} (${numberOfMembers} Members)`],
                         ["Team Lead", teamLeaderName],
                         ["Email", email],
-                        ["Mobile Number", mobileNumber],
+                        ["Mobile Number", combinedMobile],
                         ["College", collegeName],
-                        ["Members", memberNames],
+                        ["Members", `${memberNames} (${numberOfMembers} Members)`],
                         ["Fee Payable", `₹${feeAmount} (₹${feePerPerson}/person)`],
                         ["Event", "Seek the Spoils • 19 Dec 2026, 9:00 AM"],
                         ["Payment Status", "Pending Admin Verification"]
